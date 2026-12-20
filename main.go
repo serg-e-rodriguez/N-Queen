@@ -6,9 +6,15 @@ import (
 	"slices"
 )
 
+//Used in creating a list for
+
 type Board struct {
 	n    int
 	data [][]string
+}
+
+type Point struct {
+	X, Y int
 }
 
 func main() {
@@ -19,8 +25,24 @@ func main() {
 
 	chess := createBoard(n)
 
+	fmt.Println("Starting Grid:")
 	printBoard(chess)
 	fmt.Printf("Heuristic Cost: %d \n", heuristic(chess, n))
+}
+
+func isAttacked(init Point, next Point) bool {
+	if init.X == next.X {
+		return true
+	}
+	if init.Y == next.Y {
+		return true
+	}
+	//logic for this https://www.geeksforgeeks.org/dsa/check-if-two-elements-of-a-matrix-are-on-the-same-diagonal-or-not/
+	if init.X-init.Y == next.X-next.Y ||
+		init.X+init.Y == next.X+next.Y {
+		return true
+	}
+	return false
 }
 
 // function for creating randomized board with "Empty" spaces and "Queen" Spaces
@@ -30,10 +52,6 @@ func createBoard(n int) Board {
 	matrix := make([][]string, n)
 	for i := range matrix {
 		matrix[i] = slices.Repeat([]string{"E"}, n)
-	}
-
-	type Point struct {
-		X, Y int
 	}
 
 	used := make([]Point, n)
@@ -55,12 +73,8 @@ func createBoard(n int) Board {
 	return Board{n, matrix}
 }
 
-// need a heuristic to evaluate if our board is optimal
-func heuristic(board Board, n int) int {
+func getQueens(board Board, n int) []Point {
 	curr := &board.data
-	type Point struct {
-		X, Y int
-	}
 	queens := make([]Point, n)
 	i := 0
 	for x, row := range *curr {
@@ -71,6 +85,12 @@ func heuristic(board Board, n int) int {
 			}
 		}
 	}
+	return queens
+}
+
+// need a heuristic to evaluate if our board is optimal
+func heuristic(board Board, n int) int {
+	queens := getQueens(board, n)
 	count := 0
 	for i := 0; i < len(queens); i++ {
 		for j := i + 1; j < len(queens); j++ {
